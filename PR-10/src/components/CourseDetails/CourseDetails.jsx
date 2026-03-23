@@ -2,18 +2,25 @@ import { useParams, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { deleteCourse, addToCart } from "../../Services/Action/cource.action";
+import { deleteCourseAsync, addToCart, getCourseAsync } from "../../Services/Action/cource.action";
+import { useEffect } from "react";
 
 const CourseDetails = () => {
 
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const courses = useSelector((state) => state.courses);
-  const cart = useSelector((state) => state.cart);
-  const myLearning = useSelector((state) => state.myLearning);
+  const courses = useSelector((state) => state.courseReducer.courses);
+  const cart = useSelector((state) => state.courseReducer.cart);
+  const myLearning = useSelector((state) => state.courseReducer.myLearning);
 
-  const course = courses[id];
+  const course = courses[id] || courses.find(c => c.id === id || c.id === Number(id));
+
+  useEffect(() => {
+    if (!course) {
+      dispatch(getCourseAsync(id));
+    }
+  }, [dispatch, id, course]);
 
   if (!course) {
     return <h2 className="text-center mt-5">Course Not Found</h2>;
@@ -59,8 +66,8 @@ const CourseDetails = () => {
             ) : isInCart ? (
               <Button as={Link} to="/cart" variant="warning" className="me-3">Go to Cart</Button>
             ) : (
-              <Button 
-                variant="dark" 
+              <Button
+                variant="dark"
                 className="me-3"
                 onClick={() => dispatch(addToCart(course))}
               >
@@ -77,11 +84,11 @@ const CourseDetails = () => {
             >
               Edit
             </Button> &nbsp; &nbsp;
-            <Button 
+            <Button
               variant="outline-danger"
               size="sm"
               onClick={() => {
-                dispatch(deleteCourse(course.id));
+                dispatch(deleteCourseAsync(course.id));
                 navigate("/");
               }}
             >

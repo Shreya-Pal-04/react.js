@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import "./MyLearning.css";
 
 const MyLearning = () => {
-  const myLearning = useSelector((state) => state.myLearning);
+  const myLearning = useSelector((state) => state.courseReducer.myLearning);
 
   return (
     <Container className="my-learning-container mt-5">
@@ -30,10 +30,10 @@ const MyLearning = () => {
                     {course.title}
                   </Card.Title>
                   <p className="text-muted small mb-3">{course.method}</p>
-                  
+
                   <div className="mt-auto">
-                    <Button 
-                      variant="primary" 
+                    <Button
+                      variant="primary"
                       className="w-100"
                     >
                       Start Course

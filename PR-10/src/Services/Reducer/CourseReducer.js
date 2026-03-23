@@ -1,44 +1,39 @@
 const initialState = {
-  courses: JSON.parse(localStorage.getItem("Courses")) || [],
+  courses: [],
   cart: JSON.parse(localStorage.getItem("Cart")) || [],
   myLearning: JSON.parse(localStorage.getItem("MyLearning")) || [],
   course: null,
+  isCreated: false,
+  isUpdated: false
 };
 
 const CourseReducer = (state = initialState, action) => {
   switch (action.type) {
     case "ADD_COURSE":
-      const addedCourses = [...state.courses, action.payload];
-      localStorage.setItem("Courses", JSON.stringify(addedCourses));
       return {
         ...state,
-        courses: addedCourses,
+        isCreated: true
       };
+
+    case "GET_ALL_COURSE":
+      return {
+        ...state,
+        courses: action.payload,
+        isCreated: false,
+        isUpdated: false
+      };
+
+    case "GET_COURSE":
+      return {
+        ...state,
+        course: action.payload,
+      }
 
     case "UPDATE_COURSE":
-      let updatedData = JSON.parse(localStorage.getItem("Courses")) || [];
-
-      updatedData = updatedData.map((course) => {
-        if (course.id == action.payload.id) {
-          return action.payload;
-        } else {
-          return course;
-        }
-      });
-
-      localStorage.setItem("Courses", JSON.stringify(updatedData));
-
       return {
         ...state,
-        courses: updatedData,
-      };
-
-    case "DELETE_COURSE":
-      const remainingCourses = state.courses.filter((course) => course.id !== action.payload);
-      localStorage.setItem("Courses", JSON.stringify(remainingCourses));
-      return {
-        ...state,
-        courses: remainingCourses,
+        course: null,
+        isUpdated: true
       };
 
     case "ADD_TO_CART":
@@ -67,12 +62,10 @@ const CourseReducer = (state = initialState, action) => {
         cart: [],
       };
 
-      case "ADD_FORM":
-      const addform = [...state.courses, action.payload];
-      localStorage.setItem("Courses", JSON.stringify(addform));
+    case "ADD_FORM":
       return {
         ...state,
-        courses: addform,
+        courses: [...state.courses, action.payload],
       };
 
     default:
